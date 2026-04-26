@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ccc;
+            width: 420px;
+        }
+
+        .card-header {
+            background: #333;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+        }
+
+        .card-header .badge {
+            font-size: 11px;
+            background: #2a7a2a;
+            padding: 2px 10px;
+            border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-body { padding: 0 20px; }
+
+        .field {
+            display: flex;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .field:last-child { border-bottom: none; }
+
+        .field .label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field .value { font-family: monospace; color: #222; }
+        .field .value.green { color: #2a7a2a; font-weight: bold; }
+        .field .value.gray  { color: #bbb; letter-spacing: 2px; }
+
+        .card-footer {
+            padding: 12px 20px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+            text-align: right;
+        }
+
+        .card-footer a {
+            font-size: 12px;
+            color: #888;
+            text-decoration: none;
+            border: 1px solid #ccc;
+            padding: 4px 14px;
+        }
+
+        .card-footer a:hover { background: #eee; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <span>Cont utilizator</span>
+            <span class="badge">ACCES ACORDAT</span>
+        </div>
+
+        <div class="card-body">
+            <div class="field">
+                <span class="label">Username</span>
+                <span class="value green">useradmin</span>
+            </div>
+            <div class="field">
+                <span class="label">Sold cont</span>
+                <span class="value green">$124,850.00</span>
+            </div>
+            <div class="field">
+                <span class="label">Card de credit</span>
+                <span class="value">4532 **** **** 7821</span>
+            </div>
+            <div class="field">
+                <span class="label">CVV</span>
+                <span class="value gray">***</span>
+            </div>
+            <div class="field">
+                <span class="label">Expirare card</span>
+                <span class="value">09 / 28</span>
+            </div>
+            <div class="field">
+                <span class="label">Email</span>
+                <span class="value">useradmin@bank.ro</span>
+            </div>
+            <div class="field">
+                <span class="label">Telefon</span>
+                <span class="value">+40 721 *** 334</span>
+            </div>
+            <div class="field">
+                <span class="label">Adresa</span>
+                <span class="value">Str. Florilor 12, Bucuresti</span>
+            </div>
+            <div class="field">
+                <span class="label">CNP</span>
+                <span class="value gray">1850304*********</span>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <a href="/">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

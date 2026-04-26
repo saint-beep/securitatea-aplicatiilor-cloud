@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* formular login */
+        .login-box {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 30px;
+            width: 300px;
+        }
+
+        .login-box h2 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #aaa;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .login-box button.btn-login {
+            width: 100%;
+            padding: 9px;
+            background: #333;
+            color: white;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .login-box button.btn-login:hover { background: #555; }
+
+        .error-msg {
+            background: #fdd;
+            border: 1px solid #f99;
+            color: #900;
+            font-size: 13px;
+            padding: 8px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* panoul de aparare */
+        .defense-panel {
+            position: fixed;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            background: white;
+            border: 1px solid #ccc;
+            padding: 20px;
+            width: 230px;
+        }
+
+        .defense-panel h3 {
+            margin: 0 0 16px 0;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        .defense-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .defense-row label {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .arrow-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 10px;
+            color: #aaa;
+            padding: 0;
+            transition: transform 0.2s;
+        }
+
+        .arrow-btn.open { transform: rotate(90deg); }
+
+        .toggle-btn {
+            width: 50px;
+            height: 26px;
+            border: 1px solid #ccc;
+            background: #eee;
+            color: #999;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .toggle-btn.active {
+            background: #2a7a2a;
+            color: white;
+            border-color: #2a7a2a;
+        }
+
+        .info-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0 2px;
+            line-height: 1;
+        }
+        .info-btn:hover  { color: #333; }
+        .info-btn.active { color: #1a5276; }
+
+        .info-box {
+            display: none;
+            background: #fffce8;
+            border: 1px solid #f0e090;
+            padding: 8px 10px;
+            margin: -6px 0 12px 0;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #555;
+        }
+        .info-box.open { display: block; }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-btn {
+            flex: 1;
+            padding: 6px 8px;
+            font-size: 12px;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .profile-btn.active {
+            background: #1a5276;
+            color: white;
+            border-color: #1a5276;
+        }
+        .profile-btn:hover:not(.active) { background: #e0e0e0; }
+
+        .sub-details {
+            display: none;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: -4px 0 12px 0;
+            font-size: 12px;
+        }
+
+        .sub-details label {
+            display: block;
+            color: #777;
+            margin-bottom: 3px;
+        }
+
+        .sub-details input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 8px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+
+        .sub-btn {
+            width: 100%;
+            padding: 5px;
+            font-size: 12px;
+            background: #eee;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        .sub-btn:hover { background: #ddd; }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 14px 0;
+        }
+
+        .status-info { font-size: 13px; line-height: 1.8; }
+        .status-info .lbl { font-size: 11px; text-transform: uppercase; color: #aaa; }
+        .status-ok    { color: #2a7a2a; }
+        .status-block { color: #cc0000; font-weight: bold; }
+
+        /* butonul LOG */
+        .log-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 13px;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .log-toggle-btn:hover { background: #555; }
+
+        /* panoul de log */
+        .log-panel {
+            display: none;
+            position: fixed;
+            bottom: 60px;
+            left: 20px;
+            width: 580px;
+            max-height: 320px;
+            background: white;
+            border: 1px solid #ccc;
+            flex-direction: column;
+        }
+
+        .log-panel.open { display: flex; }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #333;
+            color: white;
+            font-size: 13px;
+        }
+
+        .log-header button {
+            background: none;
+            border: 1px solid #777;
+            color: #ccc;
+            font-size: 11px;
+            padding: 2px 10px;
+            cursor: pointer;
+        }
+
+        .log-header button:hover { background: #555; }
+
+        .log-body {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        table th {
+            background: #f5f5f5;
+            padding: 6px 10px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #888;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+        }
+
+        table td {
+            padding: 5px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+            font-family: monospace;
+        }
+
+        .result-success { color: #2a7a2a; font-weight: bold; }
+        .result-failed  { color: #cc0000; }
+        .result-lockout { color: #cc6600; }
+        .result-delay   { color: #0066cc; }
+
+        .log-empty {
+            padding: 20px;
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Panoul de aparare -->
+    <div class="defense-panel">
+        <h3>Aparare</h3>
+        <!-- Mod Auto -->
+        <div class="defense-row" style="margin-bottom:6px;">
+            <label style="font-weight:bold;">
+                <button class="arrow-btn" id="arrow-auto" onclick="toggleSection('auto')">&#9658;</button>
+                Mod Auto
+            </label>
+            <div class="row-actions">
+                <button class="info-btn" onclick="toggleInfo('auto')" title="Info">&#9432;</button>
+                <button class="toggle-btn" id="btn-auto" onclick="toggleAuto()">OFF</button>
+            </div>
+        </div>
+        <div class="info-box" id="info-auto">
+            Monitorizeaza cererile si activeaza apararea singur, fara sa intervii manual.
+            Cu cat un IP greseste mai mult, cu atat reactia e mai severa: intai delay si CAPTCHA,
+            apoi lockout, apoi blocare completa. Se reseteaza dupa o perioada fara activitate.
+        </div>
+        <div class="sub-details" id="auto-details">
+            <label>Profil aparare</label>
+            <div style="display:flex; gap:4px;">
+                <button class="profile-btn active" id="profile-agresiv" onclick="setProfile('agresiv')">Agresiv</button>
+                <button class="profile-btn" id="profile-usor" onclick="setProfile('usor')">Usor</button>
+            </div>
+            <div id="profile-info" style="font-size:11px; color:#666; margin-top:8px; line-height:1.5;"></div>
+            <button class="sub-btn" onclick="resetAuto()" style="margin-top:10px; background:#c0392b; color:white; border-color:#922b21;">Reset total Auto</button>
+        </div>
+        <div id="auto-status" style="display:none; background:#f0f7ff; border:1px solid #b0d0f0; padding:8px; margin-bottom:12px; font-size:11px; line-height:1.7;">
+            <div id="auto-level-text" style="font-weight:bold; color:#1a5276;"></div>
+            <div id="auto-reason-text" style="color:#555;"></div>
+            <div id="auto-stats-text" style="color:#888; margin-bottom:4px;"></div>
+            <div id="auto-ip-list" style="font-family:monospace; font-size:11px;"></div>
+        </div>
+
+        <hr class="divider" style="margin:8px 0 14px 0;">
+
+        <div class="defense-row">
+            <label>
+                <button class="arrow-btn" id="arrow-delay" onclick="toggleSection('delay')">&#9658;</button>
+                Delay
+            </label>
+            <div class="row-actions">
+                <button class="info-btn" onclick="toggleInfo('delay')" title="Info">&#9432;</button>
+                <button class="toggle-btn" id="btn-delay" onclick="toggle('delay')">OFF</button>
+            </div>
+        </div>
+        <div class="info-box" id="info-delay">
+            Dupa N greseli, fiecare cerere urmatoare trebuie sa astepte cateva secunde.
+            Asteptarea creste cu fiecare greseala, deci un atac automat ajunge sa dureze ore.
+            Nu blocheaza pe nimeni definitiv, dar face atacul practic ineficient.
+        </div>
+        <div class="sub-details" id="delay-details">
+            <label>Greseli pana la delay</label>
+            <input type="number" id="cfg-delay-after" value="3" min="1">
+            <label>Secunde per greseala</label>
+            <input type="number" id="cfg-delay-seconds" value="2" min="1">
+            <button class="sub-btn" id="apply-delay-btn" onclick="applyDelayConfig()">Aplica</button>
+        </div>
+
+        <div class="defense-row">
+            <label>CAPTCHA</label>
+            <div class="row-actions">
+                <button class="info-btn" onclick="toggleInfo('captcha')" title="Info">&#9432;</button>
+                <button class="toggle-btn" id="btn-captcha" onclick="toggle('captcha')">OFF</button>
+            </div>
+        </div>
+        <div class="info-box" id="info-captcha">
+            Afiseaza o imagine cu 5 caractere distorsionate pe care userul trebuie sa le tasteze.
+            Un script nu poate citi pixelii direct, deci are nevoie de OCR ca sa treaca.
+            Adauga friciune si pentru useri reali, mai ales pe mobil.
+        </div>
+
+        <div class="defense-row">
+            <label>
+                <button class="arrow-btn" id="arrow-geo" onclick="toggleSection('geo')">&#9658;</button>
+                Geo-Blocking
+            </label>
+            <div class="row-actions">
+                <button class="info-btn" onclick="toggleInfo('geo')" title="Info">&#9432;</button>
+                <button class="toggle-btn" id="btn-geo" onclick="toggle('geo')">OFF</button>
+            </div>
+        </div>
+        <div class="info-box" id="info-geo">
+            Blocheaza IP-uri sau prefixe intregi (ex: <code>185.220.</code> pentru noduri Tor).
+            Cu fail2ban activ, adauga automat IP-ul unui atacator dupa N greseli, fara sa intervii manual.
+            IP-ul real e citit din X-Forwarded-For, asa cum functioneaza in spatele unui proxy sau load balancer.
+        </div>
+        <div class="sub-details" id="geo-details">
+            <label style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span>Auto-block dupa N greseli</span>
+                <button class="toggle-btn" id="btn-geo-fail2ban" style="width:40px; height:20px; font-size:9px;" onclick="toggleGeoFail2ban()">ON</button>
+            </label>
+            <label>Prag (greseli)</label>
+            <input type="number" id="cfg-geo-threshold" value="10" min="1">
+            <button class="sub-btn" onclick="applyGeoConfig()">Aplica</button>
+
+            <hr style="border:none; border-top:1px solid #eee; margin:10px 0;">
+
+            <label>Adauga manual IP/prefix</label>
+            <div style="display:flex; gap:4px; margin-bottom:8px;">
+                <input type="text" id="cfg-geo-ip" placeholder="ex: 185.220." style="margin-bottom:0; flex:1;">
+                <button class="sub-btn" style="width:auto; padding:5px 10px;" onclick="geoAdd()">+</button>
+            </div>
+            <div id="geo-list" style="font-size:11px; color:#555;"></div>
+        </div>
+
+        <div class="defense-row">
+            <label>
+                <button class="arrow-btn" id="arrow-lockout" onclick="toggleSection('lockout')">&#9658;</button>
+                Lockout
+            </label>
+            <div class="row-actions">
+                <button class="info-btn" onclick="toggleInfo('lockout')" title="Info">&#9432;</button>
+                <button class="toggle-btn" id="btn-lockout" onclick="toggle('lockout')">OFF</button>
+            </div>
+        </div>
+        <div class="info-box" id="info-lockout">
+            Dupa N greseli, IP-ul e blocat complet pentru un interval de timp care creste la fiecare runda.
+            E mai agresiv decat delay-ul, dar are un risc: un atacator poate bloca intentionat
+            contul unui user real introducand parole gresite in mod repetat.
+        </div>
+        <div class="sub-details" id="lockout-details">
+            <label>Greseli pana la blocare</label>
+            <input type="number" id="cfg-after" value="5" min="1">
+            <label>Durata blocare (secunde)</label>
+            <input type="number" id="cfg-duration" value="30" min="1">
+            <button class="sub-btn" id="apply-lockout-btn" onclick="applyLockoutConfig()">Aplica</button>
+            <button class="sub-btn" onclick="resetLockout()" style="margin-top:6px;">Reset Lockout</button>
+        </div>
+
+        <hr class="divider">
+
+        <div class="status-info">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="lbl">Status IP</div>
+                <button onclick="resetAll()" style="font-size:12px; padding:4px 10px; background:none; border:1px solid #bbb; color:#666; cursor:pointer; border-radius:3px;" title="Reseteaza greseli si lockout">&#x21BA; Reset greseli</button>
+            </div>
+            <div id="status-attempts">Greseli: 0</div>
+            <div id="status-state" class="status-ok">Stare: activ</div>
+        </div>
+    </div>
+
+    <!-- Formularul de login -->
+    <div class="login-box">
+        <h2>Login</h2>
+        <div class="error-msg" id="error"></div>
+        <input type="text"     id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Parola">
+
+        <div id="captcha-box" style="display:none; margin-bottom:12px;">
+            <div style="font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Verifica ca esti om</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                <img id="captcha-img" src="" alt="captcha" style="height:50px; display:block;">
+                <button type="button" onclick="loadCaptcha()" style="background:none; border:1px solid #ccc; padding:4px 8px; cursor:pointer; font-size:16px; color:#666;" title="Regenereaza">&#x21bb;</button>
+            </div>
+            <input type="text" id="captcha-answer" placeholder="Introdu cele 5 caractere" maxlength="5" autocomplete="off">
+            <input type="hidden" id="captcha-token">
+        </div>
+
+        <button class="btn-login" onclick="doLogin()">Login</button>
+    </div>
+
+    <!-- Buton LOG -->
+    <button class="log-toggle-btn" onclick="toggleLog()">LOG</button>
+
+    <!-- Panoul de log -->
+    <div class="log-panel" id="log-panel">
+        <div class="log-header">
+            <span>Jurnal incercari login</span>
+            <button onclick="clearLog()">Sterge</button>
+        </div>
+        <div class="log-body" id="log-body">
+            <div class="log-empty">Nicio incercare inregistrata.</div>
+        </div>
+    </div>
+
+    <script>
+        /* aparare */
+        function setBtn(btn, active) {
+            btn.classList.toggle("active", active);
+            btn.textContent = active ? "ON" : "OFF";
+        }
+
+        let captchaActive = false;
+
+        async function loadDefenseState() {
+            const res = await fetch("/defense-state");
+            const state = await res.json();
+            for (const name in state) {
+                const btn = document.getElementById("btn-" + name);
+                if (btn) setBtn(btn, state[name]);
+            }
+            defense_state_captcha = state.captcha;
+            if (state.captcha && !captchaActive) loadCaptcha();
+            // ascunderea captcha-ului e gestionata in updateStatus pe baza needs_captcha
+            // (ca sa nu intram in conflict cu modul Auto care cere captcha)
+        }
+
+        async function toggle(name) {
+            const res = await fetch("/toggle/" + name, { method: "POST" });
+            const data = await res.json();
+            setBtn(document.getElementById("btn-" + name), data.active);
+            if (name === "captcha") {
+                if (data.active) { captchaActive = true; loadCaptcha(); }
+                else { captchaActive = false; document.getElementById("captcha-box").style.display = "none"; }
+            }
+        }
+
+        async function loadCaptcha() {
+            const res  = await fetch("/captcha");
+            const data = await res.json();
+            document.getElementById("captcha-token").value = data.token;
+            document.getElementById("captcha-img").src = "/captcha/image/" + data.token;
+            document.getElementById("captcha-answer").value = "";
+            document.getElementById("captcha-box").style.display = "block";
+            captchaActive = true;
+        }
+
+        function toggleSection(name) {
+            const details = document.getElementById(name + "-details");
+            const arrow   = document.getElementById("arrow-" + name);
+            const isOpen  = details.style.display === "block";
+            details.style.display = isOpen ? "none" : "block";
+            arrow.classList.toggle("open", !isOpen);
+            if (!isOpen && name === "geo")    { loadGeoList(); loadGeoConfig(); }
+            if (!isOpen && name === "auto")   { loadAutoProfile(); }
+            if (!isOpen && name === "delay")  { loadDelayConfig(); }
+            if (!isOpen && name === "lockout"){ loadLockoutConfig(); }
+        }
+
+        async function loadDelayConfig() {
+            const res  = await fetch("/delay-config");
+            const data = await res.json();
+            document.getElementById("cfg-delay-after").value   = data.after;
+            document.getElementById("cfg-delay-seconds").value = data.seconds;
+        }
+
+        async function loadLockoutConfig() {
+            const res  = await fetch("/lockout-config");
+            const data = await res.json();
+            document.getElementById("cfg-after").value    = data.after;
+            document.getElementById("cfg-duration").value = data.duration;
+        }
+
+        async function loadAutoProfile() {
+            const res  = await fetch("/auto/profile");
+            const data = await res.json();
+            updateProfileUI(data.name);
+        }
+
+        async function setProfile(name) {
+            await fetch("/auto/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name })
+            });
+            updateProfileUI(name);
+            loadGeoConfig();
+        }
+
+        function updateProfileUI(name) {
+            document.getElementById("profile-agresiv").classList.toggle("active", name === "agresiv");
+            document.getElementById("profile-usor").classList.toggle("active",    name === "usor");
+            const el = document.getElementById("profile-info");
+            if (name === "agresiv") {
+                el.innerHTML = "Delay dupa 3 greseli/IP / CAPTCHA dupa 10 total / Lockout dupa 5 / Geo-block dupa 15";
+            } else {
+                el.innerHTML = "Delay dupa 10 greseli/IP / CAPTCHA dupa 20 total / Lockout dupa 100 / Geo-block dupa 200";
+            }
+        }
+
+        function toggleInfo(name) {
+            const box = document.getElementById("info-" + name);
+            if (box) box.classList.toggle("open");
+        }
+
+        async function resetLockout() {
+            await fetch("/reset-lockout", { method: "POST" });
+            document.getElementById("error").style.display = "none";
+        }
+
+        async function resetAll() {
+            await fetch("/reset-lockout", { method: "POST" });
+            document.getElementById("error").style.display = "none";
+            const btn = document.querySelector("button[onclick='resetAll()']");
+            btn.textContent = "✓ Resetat";
+            btn.style.background = "#27ae60";
+            btn.style.color = "white";
+            btn.style.borderColor = "#27ae60";
+            setTimeout(() => {
+                btn.textContent = "↺ Reset greseli";
+                btn.style.background = "";
+                btn.style.color = "#666";
+                btn.style.borderColor = "#bbb";
+            }, 1200);
+        }
+
+        async function resetAuto() {
+            await fetch("/auto/reset", { method: "POST" });
+            document.getElementById("error").style.display = "none";
+        }
+
+        async function applyDelayConfig() {
+            const after   = document.getElementById("cfg-delay-after").value;
+            const seconds = document.getElementById("cfg-delay-seconds").value;
+            await fetch("/delay-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ after: parseInt(after), seconds: parseInt(seconds) })
+            });
+            flashBtn("apply-delay-btn");
+        }
+
+        async function applyLockoutConfig() {
+            const after    = document.getElementById("cfg-after").value;
+            const duration = document.getElementById("cfg-duration").value;
+            await fetch("/lockout-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ after: parseInt(after), duration: parseInt(duration) })
+            });
+            flashBtn("apply-lockout-btn");
+        }
+
+        function flashBtn(id) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const orig = btn.style.background;
+            btn.style.background = "#27ae60";
+            btn.textContent = "Salvat!";
+            setTimeout(() => { btn.style.background = orig; btn.textContent = "Aplica"; }, 1000);
+        }
+
+        /* geo-blocking */
+        async function loadGeoList() {
+            const res  = await fetch("/geo/list");
+            const data = await res.json();
+            const div  = document.getElementById("geo-list");
+            if (data.length === 0) {
+                div.innerHTML = "<i>Niciun IP blocat.</i>";
+                return;
+            }
+            div.innerHTML = data.map(item => {
+                const tag = item.auto ? ' <span style="color:#999; font-size:10px;">(auto)</span>' : '';
+                return `<div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span style="font-family:monospace;">${item.prefix}${tag}</span>
+                    <span style="cursor:pointer; color:#c00;" onclick="geoRemove('${item.prefix}')">✕</span>
+                </div>`;
+            }).join("");
+        }
+
+        async function loadGeoConfig() {
+            const res  = await fetch("/geo-config");
+            const data = await res.json();
+            setBtn(document.getElementById("btn-geo-fail2ban"), data.fail2ban);
+            document.getElementById("cfg-geo-threshold").value = data.threshold;
+        }
+
+        async function toggleGeoFail2ban() {
+            const btn = document.getElementById("btn-geo-fail2ban");
+            const newState = !btn.classList.contains("active");
+            await fetch("/geo-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fail2ban: newState })
+            });
+            setBtn(btn, newState);
+        }
+
+        async function applyGeoConfig() {
+            const threshold = parseInt(document.getElementById("cfg-geo-threshold").value);
+            await fetch("/geo-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ threshold })
+            });
+        }
+
+        async function geoAdd() {
+            const prefix = document.getElementById("cfg-geo-ip").value.trim();
+            if (!prefix) return;
+            await fetch("/geo/add", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prefix })
+            });
+            document.getElementById("cfg-geo-ip").value = "";
+            loadGeoList();
+        }
+
+        async function geoRemove(prefix) {
+            await fetch("/geo/remove", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prefix })
+            });
+            loadGeoList();
+        }
+
+        /* login */
+        async function doLogin() {
+            const user = document.getElementById("username").value.trim();
+            const pass = document.getElementById("password").value.trim();
+
+            const errorEl = document.getElementById("error");
+
+            if (!user && !pass) {
+                errorEl.textContent = "Introdu username-ul si parola.";
+                errorEl.style.display = "block";
+                return;
+            }
+            if (!user) {
+                errorEl.textContent = "Introdu username-ul.";
+                errorEl.style.display = "block";
+                return;
+            }
+            if (!pass) {
+                errorEl.textContent = "Introdu parola.";
+                errorEl.style.display = "block";
+                return;
+            }
+
+            const payload = { username: user, password: pass };
+            const captchaBox = document.getElementById("captcha-box");
+            if (captchaBox.style.display !== "none") {
+                payload.captcha_token  = document.getElementById("captcha-token").value;
+                payload.captcha_answer = document.getElementById("captcha-answer").value;
+            }
+
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                window.location.href = "/dashboard";
+            } else {
+                errorEl.textContent = data.error || "Username sau parola gresita.";
+                errorEl.style.display = "block";
+                if (captchaBox.style.display !== "none") loadCaptcha();
+            }
+        }
+
+        /* status */
+        async function updateStatus() {
+            const res  = await fetch("/status");
+            const data = await res.json();
+            document.getElementById("status-attempts").textContent = "Greseli: " + data.attempts;
+            const stateEl = document.getElementById("status-state");
+            if (data.blocked) {
+                stateEl.textContent = "Blocat: " + data.remaining + "s";
+                stateEl.className   = "status-block";
+            } else {
+                stateEl.textContent = "Stare: activ";
+                stateEl.className   = "status-ok";
+            }
+            // arata/ascunde CAPTCHA bazat pe IP-ul curent
+            if (data.needs_captcha && !captchaActive) {
+                loadCaptcha();
+            } else if (!data.needs_captcha && captchaActive && !defense_state_captcha) {
+                captchaActive = false;
+                document.getElementById("captcha-box").style.display = "none";
+            }
+        }
+
+        let defense_state_captcha = false;
+
+        /* log */
+        let logOpen = false;
+        let lastLogCount = 0;
+
+        function toggleLog() {
+            logOpen = !logOpen;
+            document.getElementById("log-panel").classList.toggle("open", logOpen);
+            if (logOpen) loadLog(true);
+        }
+
+        async function loadLog(scrollDown = false) {
+            const res  = await fetch("/log");
+            const data = await res.json();
+            const body = document.getElementById("log-body");
+
+            if (data.length === 0) {
+                lastLogCount = 0;
+                body.innerHTML = '<div class="log-empty">Nicio incercare inregistrata.</div>';
+                return;
+            }
+
+            // nu reconstrui tot daca nu s-au adaugat intrari noi
+            if (data.length === lastLogCount && !scrollDown) return;
+            lastLogCount = data.length;
+
+            let html = '<table><thead><tr><th>Ora</th><th>IP</th><th>Username</th><th>Parola</th><th>Rezultat</th></tr></thead><tbody>';
+            for (const row of data) {
+                const cls = row.result.startsWith("SUCCESS") ? "result-success"
+                          : row.result.startsWith("LOCKOUT") ? "result-lockout"
+                          : row.result.startsWith("DELAY")   ? "result-delay"
+                          : "result-failed";
+                html += `<tr>
+                    <td>${row.time}</td>
+                    <td>${row.ip}</td>
+                    <td>${row.username}</td>
+                    <td>${row.password}</td>
+                    <td class="${cls}">${row.result}</td>
+                </tr>`;
+            }
+            html += '</tbody></table>';
+
+            const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+            body.innerHTML = html;
+            if (scrollDown || atBottom) body.scrollTop = body.scrollHeight;
+        }
+
+        async function clearLog() {
+            await fetch("/log/clear", { method: "POST" });
+            loadLog();
+        }
+
+        /* mod auto */
+        const levelMasuri = [
+            "nicio masura activa",
+            "delay progresiv + CAPTCHA activate",
+            "delay + CAPTCHA + lockout activate",
+            "delay + CAPTCHA + lockout + geo-blocking activate"
+        ];
+        const levelColors = ["#1e8449", "#b7950b", "#922b21", "#6c1414"];
+
+        async function toggleAuto() {
+            const res  = await fetch("/auto/toggle", { method: "POST" });
+            const data = await res.json();
+            setBtn(document.getElementById("btn-auto"), data.active);
+            document.getElementById("auto-status").style.display = data.active ? "block" : "none";
+            if (!data.active) loadDefenseState();
+        }
+
+        async function updateAutoState() {
+            const res  = await fetch("/auto/state");
+            const data = await res.json();
+            setBtn(document.getElementById("btn-auto"), data.active);
+            const box = document.getElementById("auto-status");
+            box.style.display = data.active ? "block" : "none";
+            if (data.active) {
+                document.getElementById("auto-level-text").textContent  = "Nivel " + data.level + "  |  Masura de protectie: " + levelMasuri[data.level];
+                document.getElementById("auto-level-text").style.color  = levelColors[data.level];
+                document.getElementById("auto-reason-text").textContent = data.reason ? "(" + data.reason + ")" : "";
+                const s = data.stats;
+                document.getElementById("auto-stats-text").textContent  =
+                    s.failures_60s + " greseli/min, " + s.unique_ips + " IP-uri, max " + s.max_from_one_ip + " de la un IP";
+                const ipListEl = document.getElementById("auto-ip-list");
+                if (s.ip_list && s.ip_list.length > 0) {
+                    ipListEl.innerHTML = s.ip_list.map(e =>
+                        `<div style="display:flex; justify-content:space-between; margin-top:3px;">
+                            <span>${e.ip}</span>
+                            <span style="color:#c00;">${e.count}x</span>
+                        </div>`
+                    ).join("");
+                } else {
+                    ipListEl.innerHTML = "";
+                }
+                loadDefenseState();
+            }
+        }
+
+        loadDefenseState();
+        updateStatus();
+        updateAutoState();
+        setInterval(updateStatus, 1000);
+        setInterval(updateAutoState, 3000);
+        setInterval(() => { if (logOpen) loadLog(); }, 1000);
+        setInterval(() => {
+            const p = document.getElementById("geo-details");
+            if (p && p.style.display === "block") loadGeoList();
+        }, 2000);
+    </script>
+</body>
+</html>
